@@ -88,7 +88,7 @@ object AttendanceWebRunner {
         }
 
         mainHandler.post {
-            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_JAVASCRIPT) ||
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) ||
                 !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
             ) {
                 finish(WebAutomationOutcome.Failure("WebView sistem tidak mendukung injeksi frame."))
