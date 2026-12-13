@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Location pin silhouette with integrated checkmark -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,22C39.64,22 28,33.64 28,48C28,67.5 54,88 54,88C54,88 80,67.5 80,48C80,33.64 68.36,22 54,22Z" />
+    <path
+        android:fillColor="#0F766E"
+        android:pathData="M50.5,57.2L41.8,48.5L45.3,45L50.5,50.2L63.7,37L67.2,40.5L50.5,57.2Z" />
+</vector>
