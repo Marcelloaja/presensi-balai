@@ -83,6 +83,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import id.balai.presensiauto.ui.theme.AppColors
 import id.balai.presensiauto.ui.theme.PresensiBalaiTheme
 import kotlinx.coroutines.launch
+import java.util.Locale
 import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
@@ -147,6 +148,8 @@ private fun PresensiScreen(
     var endHour by remember { mutableIntStateOf(prefs.endHour) }
     var endMinute by remember { mutableIntStateOf(prefs.endMinute) }
     var workdaysOnly by remember { mutableStateOf(prefs.workdaysOnly) }
+    var officeLat by remember { mutableStateOf(prefs.officeLat) }
+    var officeLng by remember { mutableStateOf(prefs.officeLng) }
     var radiusMeters by remember { mutableFloatStateOf(prefs.radiusMeters) }
     var autoConfirmNear by remember { mutableStateOf(prefs.autoConfirmNearOffice) }
 
@@ -157,6 +160,7 @@ private fun PresensiScreen(
     var dryRunRunning by remember { mutableStateOf(false) }
     var dryRunStatus by remember { mutableStateOf<String?>(null) }
     var showWebModal by remember { mutableStateOf(false) }
+    var showMapModal by remember { mutableStateOf(false) }
 
     LaunchedEffect(initialOpenWeb) {
         if (initialOpenWeb) {
@@ -217,6 +221,30 @@ private fun PresensiScreen(
             showWebModal = false
             refreshStatus()
         })
+        return
+    }
+
+    if (showMapModal) {
+        MapPickerOverlay(
+            initialLat = officeLat,
+            initialLng = officeLng,
+            initialRadiusMeters = radiusMeters,
+            onApply = { newLat, newLng, newRadius ->
+                officeLat = newLat
+                officeLng = newLng
+                radiusMeters = newRadius
+                prefs.officeLat = newLat
+                prefs.officeLng = newLng
+                prefs.radiusMeters = newRadius
+                showMapModal = false
+                GeofenceHelper.syncGeofence(context) { _, msg ->
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Titik & radius (${newRadius.roundToInt()} m) disimpan. $msg")
+                    }
+                }
+            },
+            onClose = { showMapModal = false }
+        )
         return
     }
 
@@ -670,16 +698,37 @@ private fun PresensiScreen(
                             Slider(
                                 value = radiusMeters,
                                 onValueChange = { radiusMeters = it },
-                                valueRange = 40f..200f,
+                                valueRange = 40f..250f,
                                 colors = SliderDefaults.colors(
                                     thumbColor = AppColors.AccentTeal,
                                     activeTrackColor = AppColors.AccentTeal
                                 )
                             )
                             Text(
-                                text = "Disarankan 80-100 m agar sinyal GPS saat hujan cepat terkunci.",
+                                text = String.format(
+                                    Locale.US,
+                                    "Titik pusat: %.6f, %.6f (disarankan radius 80-100 m saat hujan).",
+                                    officeLat,
+                                    officeLng
+                                ),
                                 style = MaterialTheme.typography.bodySmall
                             )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = { showMapModal = true },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LocationOn,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Atur Titik & Radius di Peta")
+                            }
                         }
 
                         SwitchRow(
@@ -702,6 +751,8 @@ private fun PresensiScreen(
                                     prefs.endHour = endHour
                                     prefs.endMinute = endMinute
                                     prefs.workdaysOnly = workdaysOnly
+                                    prefs.officeLat = officeLat
+                                    prefs.officeLng = officeLng
                                     prefs.radiusMeters = radiusMeters
                                     prefs.autoConfirmNearOffice = autoConfirmNear
 
